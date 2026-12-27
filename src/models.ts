@@ -1,4 +1,4 @@
-import { Group, Mesh } from 'three'
+import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three'
 import type { Material } from 'three'
 import { Batch, flat, shade } from './Shapes.ts'
 import type { Colour } from './Shapes.ts'
@@ -12,16 +12,17 @@ export const FRONT = 1.5
 
 /**
  * Tiny Tarmac's truck, standing still: wheels on y = 0, facing +z, 3 m wide. The original's shapes, without its suspension.
- * `bed` is how long the bed is (m), 5.3 on the original.
+ * `bed` is how long the bed is (m), 5.3 on the original. `cut` leaves off the right-hand side of the bed, so the load can be seen.
+ * The first child is what stands on the road, and the second is the body, which can move on its springs.
  */
-export function truck({ colour = RED as Colour, bed = 5.3, material = flat() as Material } = {}) {
+export function truck({ colour = RED as Colour, bed = 5.3, material = flat() as Material, cut = false } = {}) {
   const root = new Group(), base = new Batch(), b = new Batch(), mid = FRONT - bed / 2, tail = FRONT - bed, y = RAISE
   base.box(DARK, 1.5, 0.3, bed + 1.7, { y: 0.45, z: 3.4 - (bed + 1.7) / 2 }).box(DARK, 2.7, 0.34, 0.3, { y: 0.4, z: 3.55 })
   for (const s of [-1, 1]) base.box(STEEL, 0.5, 0.45, 1.2, { x: s * 1.1, y: 0.35, z: 0.2 })
   // Bed: planks, side rails and a headboard.
   b.box(shade(colour, 0.7), 2.9, 0.22, bed, { y: 0.85 + y, z: mid })
   for (let i = 0; i < 9; i++) b.box(shade(0x9a7550, 0.9 + (i % 3) * 0.08), 0.29, 0.06, bed - 0.2, { x: -1.24 + i * 0.31, y: 1.06 + y, z: mid })
-  for (const s of [-1, 1]) {
+  for (const s of cut ? [1] : [-1, 1]) {
     b.box(colour, 0.12, 0.5, bed, { x: s * 1.44, y: 1.05 + y, z: mid }).box(shade(colour, 0.72), 0.16, 0.08, bed, { x: s * 1.44, y: 1.55 + y, z: mid })
     for (let z = tail + 0.2; z < FRONT; z += 1.25) b.box(shade(colour, 0.72), 0.17, 0.5, 0.14, { x: s * 1.45, y: 1.05 + y, z })
   }
@@ -46,4 +47,13 @@ export function truck({ colour = RED as Colour, bed = 5.3, material = flat() as 
   root.add(base.mesh(material), b.mesh(material))
   root.traverse(o => { if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true })
   return root
+}
+/** Lettering `width` metres wide, standing up and facing +z. It isn't lit, so darken the colour to suit the light. */
+export function words(text: string, colour: string, width: number, opacity = 1) {
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d')!, font = 'italic 900 150px Barlow, sans-serif'
+  ctx.font = font
+  canvas.width = Math.ceil(ctx.measureText(text).width) + 30; canvas.height = 150
+  ctx.font = font; ctx.fillStyle = colour; ctx.textBaseline = 'middle'; ctx.fillText(text, 15, 80)
+  const map = new CanvasTexture(canvas); map.colorSpace = SRGBColorSpace; map.anisotropy = 8
+  return new Mesh(new PlaneGeometry(width, width * canvas.height / canvas.width), new MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity }))
 }
