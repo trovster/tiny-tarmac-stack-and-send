@@ -34,7 +34,7 @@ function parcel(b: Batch, cells: readonly Cell[], colour: Colour, x = 0, y = 0) 
 
 interface Loose { mesh: Mesh; v: Vector3; spin: Vector3; age: number }
 /** One truck and what is in it. Its bed is centred on x = 0, and it sinks on its springs. */
-class Rig {
+export class Rig {
   readonly root = new Group()
   readonly body = new Group()
   readonly load = new Group()
@@ -72,7 +72,7 @@ class Rig {
     this.sink = Math.max(-0.42, this.sink)
     this.body.position.y = this.sink; this.body.rotation.z = this.tilt
     if (this.leaving >= 0) { this.leaving += dt; const t = Math.max(0, this.leaving - 0.12); this.root.position.x = 26 * t * t; if (t > 0) this.tilt += dt * 0.12 * (1 - Math.min(1, t)) }
-    if (this.coming >= 0) { this.coming += dt; this.root.position.x = -42 * (1 - ease(Math.min(1, this.coming / 1.05))) }
+    else if (this.coming >= 0) { this.coming += dt; this.root.position.x = -42 * (1 - ease(Math.min(1, this.coming / 1.05))) }
   }
 }
 

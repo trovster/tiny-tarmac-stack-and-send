@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { modules } from './harness.mjs'
 
-const { server, result: [L, { Bag }, { Shift, LIVES, TRUCKS, pace, patience }, { Bot }] } = await modules(['game/Load', 'game/Bag', 'game/Shift', 'game/Bot'])
+const { server, result: [L, { Bag }, { Shift, LIVES, TRUCKS, pace, patience }, { Bot }, { Rig }] } = await modules(['game/Load', 'game/Bag', 'game/Shift', 'game/Bot', 'game/Yard'])
 after(() => server.close())
 const { BEDS, KINDS, Load, cellsOf, payFor, shapeOf } = L, DT = 1 / 30
 const play = (seed, at, mode = 'shift', look = () => {}) => {
@@ -99,3 +99,10 @@ test('waiting for a fuller load pays best, and never sending pays nothing', () =
   assert.ok(most > half * 1.8, `85%: £${most}, half: £${half}`); assert.equal(never, 0); assert.ok(half > 0)
 })
 test('every game ends', () => { for (const at of [0.3, 0.5, 0.85]) assert.equal(play(11, at).phase, 'over') })
+test('a truck that rolled in stops at the belt, and drives off when it is sent', () => {
+  const rig = new Rig(BEDS.truck), run = seconds => { for (let t = 0; t < seconds; t += DT) rig.update(DT, 0.9) }
+  rig.coming = 0; run(2)
+  assert.ok(Math.abs(rig.root.position.x) < 0.01, `${rig.root.position.x}`)
+  rig.leaving = 0; run(2)
+  assert.ok(rig.root.position.x > 60, `${rig.root.position.x}`)
+})
