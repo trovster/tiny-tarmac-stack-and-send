@@ -4,6 +4,10 @@
 
 > **Pack it in.**
 
+[![Play Tiny Tarmac: Stack & Send](play-the-game.svg)](https://tiny-tarmac-stack-and-send.games.trovster.com)
+<br>
+[Find out more](https://games.trovster.com/tiny-tarmac-stack-and-send/)
+
 Parcels fall into the back of a truck, seen from the side. Turn them, pack them in, and send the truck when you think it is full enough. Full rows don't vanish, and fuller loads pay much more. Wait too long, though, and it all comes out over the tailgate.
 
 One of the Tiny Tarmac **Arcade** games: different games from the main series, set in the same small world as [Tiny Tarmac](https://github.com/trovster/tiny-tarmac).
