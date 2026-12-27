@@ -1,0 +1,16 @@
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow/latin-900-italic.css';
+
+:root {
+  --ink: #2a2350; --cream: #fff6e4;
+  --t: env(safe-area-inset-top, 0px); --r: env(safe-area-inset-right, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px);
+  font: 700 16px/1.3 Barlow, system-ui, sans-serif; color: var(--cream); background: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; height: 100dvh; margin: 0; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#app { position: fixed; inset: 0; overflow: hidden; }
+.standalone #app { position: absolute; height: var(--app-h, 100%); }
+.soon { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4vmin; padding: calc(var(--t) + 16px) calc(var(--r) + 16px) calc(var(--b) + 16px) calc(var(--l) + 16px); }
+.lockup { width: min(80vw, 520px, 120vh); }
+.logo-art { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 0 #0003); }
+.soon p { margin: 0; font: 900 italic clamp(22px, 5vmin, 36px) Barlow, sans-serif; color: #b4e35f; }
