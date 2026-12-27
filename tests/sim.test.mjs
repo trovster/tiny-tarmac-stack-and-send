@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { modules } from './harness.mjs'
 
-const { server, result: [L, { Bag }, { Shift, LIVES, TRUCKS, pace, patience }, { Bot }, { Rig }] } = await modules(['game/Load', 'game/Bag', 'game/Shift', 'game/Bot', 'game/Yard'])
+const { server, result: [L, { Bag }, { Shift, LIVES, TRUCKS, pace, patience }, { Bot }, { Rig }, { praise }] } = await modules(['game/Load', 'game/Bag', 'game/Shift', 'game/Bot', 'game/Yard', 'ui/UI'])
 after(() => server.close())
 const { BEDS, KINDS, Load, cellsOf, payFor, shapeOf } = L, DT = 1 / 30
 const play = (seed, at, mode = 'shift', look = () => {}) => {
@@ -105,4 +105,10 @@ test('a truck that rolled in stops at the belt, and drives off when it is sent',
   assert.ok(Math.abs(rig.root.position.x) < 0.01, `${rig.root.position.x}`)
   rig.leaving = 0; run(2)
   assert.ok(rig.root.position.x > 60, `${rig.root.position.x}`)
+})
+test('only a load that loses money is mostly air', () => {
+  for (const bed of Object.values(BEDS)) {
+    const all = bed.cols * bed.rows - bed.bumps.length
+    for (let n = 1; n <= all; n++) { const pay = payFor(n, bed); assert.equal(praise({ share: n / all, pay }) === 'Mostly air', pay < 0, `${bed.name}, ${n} squares, £${pay}`) }
+  }
 })

@@ -12,8 +12,8 @@ export const MODES: { mode: Mode; name: string; about: string }[] = [
   { mode: 'ten', name: 'Ten trucks', about: 'No hurry. Pack them perfectly' },
   { mode: 'today', name: 'Today’s load', about: 'The same parcels for everyone' },
 ]
-const PRAISE: [number, string][] = [[1, 'Not a gap!'], [0.92, 'Packed!'], [0.8, 'Good load'], [0.6, 'Room to spare'], [0, 'Mostly air']]
-export const praise = (share: number) => PRAISE.find(([least]) => share >= least)![1]
+const PRAISE: [number, string][] = [[1, 'Not a gap!'], [0.92, 'Packed!'], [0.8, 'Good load'], [0.6, 'Room to spare'], [0, 'Pays its way']]
+export const praise = ({ share, pay }: Pick<Sent, 'share' | 'pay'>) => pay < 0 ? 'Mostly air' : PRAISE.find(([least]) => share >= least)![1]
 /** A square for each truck: full, nearly, half, hardly, and spilled. */
 const square = (s: Sent) => s.spilled ? '💥' : s.full ? '⭐' : s.share >= 0.85 ? '🟩' : s.share >= 0.7 ? '🟨' : s.share >= 0.5 ? '🟧' : '🟥'
 export const shareText = (run: Shift, address: string) =>
@@ -129,7 +129,7 @@ export class UI {
   paid(s: Sent, x: number, y: number) {
     const el = this.$('.pay')
     el.className = 'pay'; void el.offsetWidth
-    el.innerHTML = `<b>${s.pay < 0 ? '' : '+'}${pounds(s.pay)}</b><span>${praise(s.share)}</span>`
+    el.innerHTML = `<b>${s.pay < 0 ? '' : '+'}${pounds(s.pay)}</b><span>${praise(s)}</span>`
     el.style.left = `${x}px`; el.style.top = `${y}px`; el.classList.add('show'); el.classList.toggle('star', s.full); el.classList.toggle('loss', s.pay < 0)
   }
   private set(s: string, text: string) { if (this.seen[s] !== text) this.$(s).textContent = this.seen[s] = text }
